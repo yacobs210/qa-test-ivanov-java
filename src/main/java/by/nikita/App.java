@@ -45,6 +45,32 @@ public class App {
                 Algorithms.runFilterNumbersThatAreMultiples(readLine(Messages.get("array.input.array")), 3);
                 yield true;
             }
+            case "4" -> {
+                String input = readLine(Messages.get("brackets.input.brackets"));
+                System.out.println(Messages.get("brackets.input.description", input));
+                BracketsValidator.Result validationResult = new BracketsValidator().apply(input);
+                if (validationResult.isValid()) {
+                    System.out.println(Messages.get("brackets.validation.success"));
+                } else {
+                    String suggestionMessage = switch (validationResult.errorType()) {
+                        case MISSING_CLOSE_BRACKET -> Messages.get("brackets.validation.error.missing",
+                                validationResult.openBracket(),
+                                validationResult.openBracketIndex() + 1,
+                                validationResult.suggestedCloseBracket());
+                        case REDUNDANT_CLOSE_BRACKET -> Messages.get("brackets.validation.error.redundant",
+                                validationResult.closeBracket(),
+                                validationResult.closeBracketIndex() + 1);
+                        case INVALID_CLOSE_BRACKET -> Messages.get("brackets.validation.error.invalid",
+                                validationResult.closeBracket(),
+                                validationResult.closeBracketIndex() + 1,
+                                validationResult.openBracket(),
+                                validationResult.openBracketIndex() + 1,
+                                validationResult.suggestedCloseBracket());
+                    };
+                    System.out.println(suggestionMessage);
+                }
+                yield true;
+            }
             case "0" -> false;
             default -> {
                 System.out.println(Messages.get("options.unknown", option));
